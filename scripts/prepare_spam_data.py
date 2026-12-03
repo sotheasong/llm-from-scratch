@@ -1,6 +1,5 @@
 import os
 import urllib.request
-from venv import create
 import zipfile
 from pathlib import Path
 
@@ -78,6 +77,8 @@ if __name__ == "__main__":
     balanced_df["Label"] = balanced_df["Label"].map({"ham": 0, "spam": 1})
 
     train_df, validation_df, test_df = random_split(balanced_df, 0.7, 0.1)
+    dataset_path.mkdir(parents=True, exist_ok=True)
+    # data/clean is gitignored, so it will not exist on a fresh clone
     train_df.to_csv(Path(dataset_path) / "train.csv", index=None)
     validation_df.to_csv(Path(dataset_path) / "validation.csv", index = None)
     test_df.to_csv(Path(dataset_path) / "test.csv", index = None)
