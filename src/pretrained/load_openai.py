@@ -2,6 +2,7 @@ import numpy as np
 import torch
 
 from src.model.gpt import GPTModel
+from src.pretrained.cache import load_gpt2_params
 
 def assign(left, right):
     if left.shape != right.shape:
@@ -71,6 +72,19 @@ def load_weights_into_gpt(gpt, params):
     gpt.final_norm.shift = assign(gpt.final_norm.shift, params["b"])
     gpt.out_head.weight = assign(gpt.out_head.weight, params["wte"])
     # weight tying, GPT-2 reuses the token embedding as the output head
+
+# 6.4 build a GPTModel from a config and fill it with OpenAI's weights
+# -> cfg and model_size have to describe the same model, configs/classify.py
+#    keeps them in step through CHOOSE_MODEL
+# -> comes back in eval mode, this is a pretrained model to use, not to train
+def load_pretrained_gpt(cfg, model_size="124M", device="cpu"):
+    settings, params = load_gpt2_params(model_size)
+    model = GPTModel(cfg)
+    load_weights_into_gpt(model, params)
+    model.to(device)
+    model.eval()
+    return model
+
 
 if __name__ == "__main__":
     import tiktoken
